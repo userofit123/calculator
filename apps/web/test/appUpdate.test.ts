@@ -5,7 +5,7 @@ vi.hoisted(() => {
   const m = new Map<string, string>();
   (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, String(v)), removeItem: (k: string) => void m.delete(k) };
 });
-import { checkNow, checkedThisRunNow, checkDue, autoDownloadDue, nothingNew, noticeShown, closeNotice, notice, upd, download, EVERY, GAP, EVERY_CHOICES, RETRY_GAP, NO_RELEASE, NO_ANDROID } from "../src/core/appUpdate";
+import { checkNow, checkedThisRunNow, checkDue, autoDownloadDue, nothingNew, noticeShown, closeNotice, notice, upd, download, EVERY, GAP, EVERY_CHOICES, RETRY_GAP, ON_OPEN, NO_RELEASE, NO_ANDROID } from "../src/core/appUpdate";
 import { readRelease, shareOf, pctOf, progressText } from "../src/core/releases";
 import { tMsg, knownMsg } from "../src/core/msg";
 
@@ -24,6 +24,27 @@ describe("checkDue", () => {
     expect(checkDue({ auto: true, lastCheck: 0, lastFail: now - RETRY_GAP }, now)).toBe(true);
   });
   it("a recent made check still wins over an old failure", () => expect(checkDue({ auto: true, lastCheck: now - 60_000, lastFail: now - 2 * RETRY_GAP }, now)).toBe(false));
+});
+
+describe("checks when the app opens (C-77, Motus's rule)", () => {
+  const now = 100 * EVERY;
+  const base = { auto: true, lastFail: 0 };
+  it("every 6 hours: opening the app looks again once the last check is an hour old, not sooner", () => {
+    expect(checkDue({ ...base, every: "6h", lastCheck: now - ON_OPEN, opening: true }, now)).toBe(true);
+    expect(checkDue({ ...base, every: "6h", lastCheck: now - ON_OPEN + 1, opening: true }, now)).toBe(false);
+    // while the app stays open, only every 6 hours
+    expect(checkDue({ ...base, every: "6h", lastCheck: now - ON_OPEN }, now)).toBe(false);
+  });
+  it("every time the app opens: coming back to the front after an hour counts as opening", () => {
+    expect(checkDue({ ...base, every: "open", lastCheck: now - ON_OPEN, checkedThisRun: true, opening: true }, now)).toBe(true);
+    expect(checkDue({ ...base, every: "open", lastCheck: now - 1000, checkedThisRun: true, opening: true }, now)).toBe(false);
+  });
+  it("once a day / once a week keep their gap, opening or not; off or just failed: never", () => {
+    expect(checkDue({ ...base, every: "day", lastCheck: now - 2 * ON_OPEN, opening: true }, now)).toBe(false);
+    expect(checkDue({ ...base, every: "week", lastCheck: now - GAP.day, opening: true }, now)).toBe(false);
+    expect(checkDue({ ...base, auto: false, every: "6h", lastCheck: 0, opening: true }, now)).toBe(false);
+    expect(checkDue({ ...base, every: "6h", lastCheck: 0, lastFail: now - 1000, opening: true }, now)).toBe(false);
+  });
 });
 
 describe("nothingNew", () => {
@@ -143,12 +164,12 @@ describe("the update notice (C-77, as in Motus and Money Manager)", () => {
     expect(noticeShown({ latest: "0.3.6", closedFor: "0.3.6", onSettings: false })).toBe(false);
     expect(noticeShown({ latest: "0.3.7", closedFor: "0.3.6", onSettings: false })).toBe(true);
   });
-  it("closing remembers the version on this device", () => {
+  it("closing hides it for this version until the app is opened again (Motus's rule): nothing is kept on the device", () => {
     upd.latest = "0.3.6";
     closeNotice();
     expect(notice.closedFor).toBe("0.3.6");
-    expect(JSON.parse(localStorage.getItem("calcUpdClosed")!)).toBe("0.3.6");
-    upd.latest = "";
+    expect(localStorage.getItem("calcUpdClosed")).toBeNull();
+    notice.closedFor = ""; upd.latest = "";
   });
   const g = globalThis as { calcUpdate?: unknown };
   const rel = (v: string) => ({ tag_name: "v" + v, html_url: "https://github.com/userofit123/calculator/releases/tag/v" + v, body: "", draft: false, prerelease: false });
@@ -174,5 +195,58 @@ describe("the update notice (C-77, as in Motus and Money Manager)", () => {
     expect(calls[0]![0]).toBe("0.3.10");
     expect(calls[0]![2]).toMatchObject({ ready: "Version 0.3.10 is ready to install", failed: "Update failed" });
     delete g.calcUpdate;
+  });
+  it("the version found is kept on the device, so the next open shows the notice before any check; up to date forgets it", async () => {
+    const kept = () => (JSON.parse(localStorage.getItem("calcUpdates")!) as { found?: { version: string; page: string } }).found;
+    expect(kept()).toMatchObject({ version: "0.3.10", page: "https://github.com/userofit123/calculator/releases/tag/v0.3.10" });
+    g.calcUpdate = { version: async () => "0.3.10", mode: async () => "install", kind: async () => "AppImage", latest: async () => rel("0.3.10") };
+    upd.current = "0.3.10";
+    await checkNow();
+    expect(upd.latest).toBe("");
+    expect(kept()).toBeUndefined();
+    delete g.calcUpdate;
+  });
+});
+
+describe("the app opening (C-77: the notice didn't show by itself on open)", () => {
+  const g = globalThis as { calcUpdate?: unknown; requestAnimationFrame?: unknown; addEventListener?: unknown };
+  const rel = (v: string) => ({ tag_name: "v" + v, html_url: "https://github.com/userofit123/calculator/releases/tag/v" + v, body: "", draft: false, prerelease: false });
+  /** A fresh start of the app (a new module) with these saved update settings, on a desktop copy of 0.3.5. */
+  async function open(saved: object) {
+    localStorage.setItem("calcUpdates", JSON.stringify({ auto: true, every: "6h", autoDownload: false, wifiOnly: false, ...saved }));
+    vi.resetModules();
+    const latest = vi.fn(async () => rel("0.3.6"));
+    g.calcUpdate = { version: async () => "0.3.5", mode: async () => "install", kind: async () => "AppImage", latest };
+    g.requestAnimationFrame = (cb: () => void) => cb();
+    g.addEventListener = () => {};
+    vi.useFakeTimers();
+    const m = await import("../src/core/appUpdate");
+    m.startAppUpdates();
+    await vi.advanceTimersByTimeAsync(50); // the first check runs just after the first paint, not seconds later
+    vi.useRealTimers();
+    delete g.calcUpdate; delete g.requestAnimationFrame; delete g.addEventListener;
+    return { m, latest };
+  }
+  it("never checked: the first check runs at once and the notice shows", async () => {
+    const { m, latest } = await open({ lastCheck: 0 });
+    expect(latest).toHaveBeenCalledTimes(1);
+    expect(m.upd.latest).toBe("0.3.6");
+    expect(m.noticeShown({ latest: m.upd.latest, closedFor: m.notice.closedFor, onSettings: false })).toBe(true);
+  });
+  it("checked minutes ago and 0.3.6 found then: shown at once from the device, without asking GitHub again", async () => {
+    const { m, latest } = await open({ lastCheck: Date.now() - 60_000, found: { version: "0.3.6", notes: "Notes", page: "https://github.com/userofit123/calculator/releases/tag/v0.3.6" } });
+    expect(latest).not.toHaveBeenCalled();
+    expect(m.upd.latest).toBe("0.3.6");
+    expect(m.upd.notes).toBe("Notes");
+  });
+  it("checked over an hour ago: opening the app looks again (Motus's rule), though 6 hours haven't passed", async () => {
+    const { m, latest } = await open({ lastCheck: Date.now() - 2 * 3600_000 });
+    expect(latest).toHaveBeenCalledTimes(1);
+    expect(m.upd.latest).toBe("0.3.6");
+  });
+  it("a kept version that is installed by now is forgotten, not offered", async () => {
+    const { m } = await open({ lastCheck: Date.now() - 60_000, found: { version: "0.3.5", notes: "", page: "" } });
+    expect(m.upd.latest).toBe("");
+    expect((JSON.parse(localStorage.getItem("calcUpdates")!) as { found?: unknown }).found).toBeUndefined();
   });
 });

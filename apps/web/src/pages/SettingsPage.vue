@@ -180,8 +180,9 @@ const LANG_OPTIONS = computed(() => [
               <div v-if="upd.downloading" class="pbar" role="progressbar" :aria-label="t('set.progress')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="upd.progress != null ? pctOf(upd.progress) : undefined"><i :class="{ busy: upd.progress == null }" :style="upd.progress != null ? { width: pctOf(upd.progress) + '%' } : undefined"></i></div></div>
             <template v-if="upd.latest && !upd.checking">
               <button v-if="upd.mode === 'link'" type="button" class="btn s" @click="openUrl(upd.page)">{{ t("set.releasePage") }}</button>
-              <button v-else-if="!upd.ready" type="button" class="btn s" :disabled="upd.downloading" @click="download(true)">{{ upd.downloading ? (upd.progress != null ? t("set.pct", { p: pctOf(upd.progress) }) : t("msg.downloading")) : t("set.download") }}</button>
-              <button v-else type="button" class="btn s" :disabled="upd.installing" @click="install()">{{ onDesktop && !isPackageCopy ? t("set.restartUpdate") : t("set.install") }}</button>
+              <!-- Motus's buttons: Download update (dimmed while it runs: the bar and the line above say how far), then Install 0.3.6 -->
+              <button v-else-if="!upd.ready" type="button" class="btn s" :disabled="upd.downloading" @click="download(true)">{{ t("set.download") }}</button>
+              <button v-else type="button" class="btn s" :disabled="upd.installing" @click="install()">{{ t("set.install", { v: upd.latest }) }}</button>
             </template>
           </div>
           <div v-else class="li" aria-live="polite">

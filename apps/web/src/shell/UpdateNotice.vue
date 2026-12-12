@@ -1,26 +1,26 @@
 <script setup lang="ts">
-// The notice that a newer version of the app exists (Motus's and Money Manager's UpdateNotice), from the app's own checks
-// (core/appUpdate.ts: when the app opens and then as often as Settings → App & updates says). Download starts the
-// download here and the bar shows how far it got, then Install (or Restart to update); View opens App & updates; the ×
-// closes it for this version (a newer one shows it again). With "Download updates automatically" on, the download has
+// The notice that a newer version of the app exists (Motus's UpdateNotice, the standard for these apps, C-77), from the
+// app's own checks (core/appUpdate.ts: when the app opens and then as often as Settings → App & updates says). Motus's
+// words and order: "Update available: 0.3.6", under it "Installed version 0.3.5", "Downloading 42%" with the bar, or
+// "Downloaded, ready to install"; View opens App & updates; Download update starts the download here, then Install 0.3.6;
+// the × closes it for this version until the app is opened again (a newer one shows it at once). With "Download updates automatically" on, the download has
 // usually started by the time it shows, so it shows the progress instead of a button. Only in the desktop and Android
 // apps: the web app updates itself (the rail's Update button says when a new version waits). It never takes focus, so
 // nothing typed is interrupted (C-31). On a computer it floats at the bottom corner; on a phone it sits in the dock above
 // the tabs, and the page's end moves up by its height (--upnh, measured).
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { upd, notice, noticeShown, closeNotice, download, install, isPackage } from "../core/appUpdate";
+import { upd, notice, noticeShown, closeNotice, download, install } from "../core/appUpdate";
 import { pctOf } from "../core/releases";
 import { tMsg } from "../core/msg";
 import { t } from "../core/i18n";
 import { page, openUpdates } from "./nav";
 import Icon from "../components/Icon.vue";
 
-const onDesktop = !!(globalThis as { calcUpdate?: unknown }).calcUpdate;
 const shown = computed(() => noticeShown({ latest: upd.latest, closedFor: notice.closedFor, onSettings: page.value === "settings" }));
-const title = computed(() => (upd.ready ? t("upd.ready", { v: upd.latest }) : t("upd.available", { v: upd.latest })));
-const sub = computed(() => (upd.downloading ? tMsg(upd.status) : upd.error && upd.errorFrom !== "check" ? tMsg(upd.error) : upd.current ? t("upd.have", { v: upd.current }) : ""));
-// a .deb / .rpm installs through the system's password prompt; the other desktop copies restart on the new version
-const installLabel = computed(() => (onDesktop && !isPackage() ? t("set.restartUpdate") : t("set.install")));
+const title = computed(() => t("upd.title", { v: upd.latest }));
+// a failed download or install says why; a failed later check doesn't matter here (the version found still waits)
+const sub = computed(() => (upd.downloading ? tMsg(upd.status) : upd.error && upd.errorFrom !== "check" ? tMsg(upd.error)
+  : upd.ready ? t("upd.readySub") : upd.current ? t("upd.have", { v: upd.current }) : ""));
 const pct = computed(() => (upd.progress != null ? pctOf(upd.progress) : null));
 // the system notification's click (desktop): the window comes back and this opens Settings → App & updates
 (globalThis as { calcUpdate?: { onOpen?: (cb: () => void) => void } }).calcUpdate?.onOpen?.(openUpdates);
@@ -42,7 +42,7 @@ onBeforeUnmount(() => { ro?.disconnect(); root.style.removeProperty("--upnh"); }
   <span class="upn-live" role="status">{{ shown ? title : "" }}</span>
   <Transition name="upn">
     <div v-if="shown" ref="el" class="upn">
-      <span class="upn-ic"><Icon name="download" :size="18" /></span>
+      <span class="upn-ic"><Icon name="download" :size="15" /></span>
       <div class="upn-txt">
         <b>{{ title }}</b>
         <div v-if="sub" class="s">{{ sub }}</div>
@@ -52,7 +52,7 @@ onBeforeUnmount(() => { ro?.disconnect(); root.style.removeProperty("--upnh"); }
         <button type="button" class="btn s tonal" @click="openUpdates">{{ t("upd.view") }}</button>
         <template v-if="!upd.downloading && !upd.checking">
           <button v-if="upd.mode === 'link'" type="button" class="btn s" @click="openPage">{{ t("set.releasePage") }}</button>
-          <button v-else-if="upd.ready" type="button" class="btn s" :disabled="upd.installing" @click="install()">{{ installLabel }}</button>
+          <button v-else-if="upd.ready" type="button" class="btn s" :disabled="upd.installing" @click="install()">{{ t("set.install", { v: upd.latest }) }}</button>
           <button v-else type="button" class="btn s" @click="download(true)">{{ t("set.download") }}</button>
         </template>
       </div>
@@ -86,7 +86,8 @@ onBeforeUnmount(() => { ro?.disconnect(); root.style.removeProperty("--upnh"); }
 @media (prefers-reduced-motion: reduce) { .upn-bar i { transition: none; } .upn-bar i.busy { animation: none; width: 100%; opacity: .5; } }
 
 /* computer: floats in the bottom corner, clear of the calculator in the middle; the short messages keep above it */
-html:not(.phone) .upn { position: fixed; inset-inline-end: 20px; bottom: calc(20px + var(--sb)); z-index: 390; width: min(460px, calc(100vw - 40px)); box-shadow: var(--shadow-pop); }
+/* sized to its content from 360px up, as Motus's, so the title and the buttons keep to one line */
+html:not(.phone) .upn { position: fixed; inset-inline-end: 20px; bottom: calc(20px + var(--sb)); z-index: 390; width: max-content; min-width: min(360px, calc(100vw - 40px)); max-width: min(640px, calc(100vw - 40px)); box-shadow: var(--shadow-pop); }
 /* the page ends above the notice, so the last lines of a long page are never under it */
 html:not(.phone):has(.upn) main { padding-bottom: calc(90px + var(--sb) + var(--upnh, 0px)); }
 html.dframe:not(.phone):has(.upn) main { padding-bottom: calc(90px - var(--tb) + var(--sb) + var(--upnh, 0px)); }

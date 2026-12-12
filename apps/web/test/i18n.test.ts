@@ -50,7 +50,6 @@ describe("t()", () => {
     expect(t("hist.noMatchesText", { q: "שלום 5" })).toBe("שום דבר בהיסטוריה לא תואם ל-\"שלום 5\".");
     expect(t("hist.noMatchesText", { q: "2+3" })).toBe("שום דבר בהיסטוריה לא תואם ל-\"\u20662+3\u2069\".");
     // "%" goes inside the number's isolate, else it shows first ("%50")
-    expect(t("set.pct", { p: 50 })).toBe("\u206650%\u2069");
     expect(t("msg.downloadingPct", { p: 7 })).toBe("מוריד \u20667%\u2069");
     // a leading minus belongs to the number; a hyphen joined to a Hebrew word does not
     expect(t("msg.rateAbove")).toBe("הריבית צריכה להיות מעל \u2066-1\u2069 (\u2066-100%\u2069)");
