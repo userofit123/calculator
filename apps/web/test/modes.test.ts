@@ -33,7 +33,7 @@ describe("the mode list", () => {
     expect(ids(CALC_TYPES)).toEqual(["basic", "advanced", "financial", "programming", "keyboard"]);
   });
   it("the tools are tabs in this order, and there is no Everyday", () => {
-    expect(ids(TOOLS)).toEqual(["tip", "discount", "percent", "date"]);
+    expect(ids(TOOLS)).toEqual(["tip", "discount", "percent", "average", "date"]);
     expect(ids(MODES)).toEqual([...ids(CALC_TYPES), ...ids(TOOLS)]);
     expect(ids(MODES)).not.toContain("everyday");
   });
