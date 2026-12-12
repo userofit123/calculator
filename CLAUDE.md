@@ -1,7 +1,10 @@
 # Calculator: working notes
 
 ## Task queue
-The chat message "Work the queue" means: read and follow `workflow/RUNNER.md` (tasks from the Focus list "Calculator", account "Server"). Otherwise tasks come from the chat as usual. `workflow/` is git-ignored and never committed.
+The chat message "Work the queue" means: work this project's Priore list (Focus list "Calculator", account
+"Server") with the shared queue runner, for this project only: follow /home/rr/WWS/runner/CLAUDE.md as if
+told `monitor calculator`, with /home/rr/WWS/runner/shared-rules.md and `workflow/RUNNER.md`. The usual way is a
+chat opened on /home/rr/WWS/runner and the message "monitor". Otherwise tasks come from the chat as usual. `workflow/` is git-ignored and never committed.
 
 A private, offline-first calculator: basic, advanced (scientific), financial, programming and a unit/currency converter
 (the same modes and conversion categories as the GNOME/Linux calculator). Web app / PWA, desktop app (Electron, Linux and
