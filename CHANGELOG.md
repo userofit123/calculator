@@ -6,6 +6,8 @@ docs/apps.md, Releases.
 
 ## Unreleased
 
+## [0.3.5] - 2026-12-12
+
 - The calculator has a new Average tab, next to Percent. Type any number of numbers, one per line or separated by
   semicolons (each can be a sum), and it shows their average, how many there are and their total. It works offline.
 
