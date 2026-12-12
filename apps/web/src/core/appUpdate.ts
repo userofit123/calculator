@@ -29,6 +29,8 @@ interface DesktopBridge {
    *  Linux copy) or "dev" */
   kind?(): Promise<string>;
   latest(): Promise<unknown>;
+  /** the system notification's click: the page opens Settings → App & updates */
+  onOpen?(cb: () => void): void;
   /** onQuit: install the download when the app is closed (only when the person chose automatic downloads); texts: the
    *  system notification's words when the download ends while the window is in the back */
   download(version: string, onQuit?: boolean, texts?: DoneTexts): Promise<void>;
@@ -69,6 +71,8 @@ export const upd = reactive({
   wifiOnly: saved.wifiOnly === true,
   lastCheck: typeof saved.lastCheck === "number" ? saved.lastCheck : 0,
   current: "",
+  /** where `error` came from: "check" (a later check failed; the notice keeps saying a version waits), "download", "install" */
+  errorFrom: "" as "" | "check" | "download" | "install",
   /** what kind of copy: "android", "AppImage", "Windows", "mac", "deb", "rpm", "package", "dev" ("" until known) */
   kind: "",
   /** Android's version code, shown as the build */
@@ -190,7 +194,7 @@ export async function askNotify(): Promise<void> {
 /** Asks GitHub for the latest release. Never throws: problems end up in `upd.error`. */
 export async function checkNow(): Promise<void> {
   if (!appUpdates() || upd.checking || upd.downloading) return;
-  upd.checking = true; upd.error = "";
+  upd.checking = true; upd.error = ""; upd.errorFrom = "";
   try {
     await start();
     const d = desktop();
@@ -220,7 +224,7 @@ export async function checkNow(): Promise<void> {
       // GitHub answered: nothing (usable) to update to, so this is a made check, not one to retry soon
       upd.lastCheck = Date.now(); save(); lastFail = 0; checkedThisRun = true;
       upd.latest = ""; upd.ready = false; upd.status = msg;
-    } else { upd.error = msg; lastFail = Date.now(); }
+    } else { upd.error = msg; upd.errorFrom = "check"; lastFail = Date.now(); }
   } finally { upd.checking = false; }
 }
 
@@ -245,7 +249,7 @@ export async function download(byHand = false): Promise<void> {
     if (d) {
       const v = upd.latest;
       d.onProgress((p) => at(p));
-      await d.download(v, upd.autoDownload, { ready: t("upd.ready", { v }), readyText: t("upd.nReadyText", { v }), failed: t("upd.nFailed"), failedText: t("upd.nFailedText") });
+      await d.download(v, upd.autoDownload, { ...noticeTexts(v), ready: t("upd.ready", { v }) });
     }
     else if (a) {
       const m = manifest;
@@ -269,7 +273,7 @@ async function follow(a: Plugin): Promise<void> {
 /** Runs a download with the progress bar, then "ready" or the error. `at(share)`: share < 0 when the size is unknown
  *  (the bar then moves without a number). */
 async function track(go: (at: (share: number, bytes?: number) => void) => Promise<void>): Promise<void> {
-  upd.downloading = true; upd.progress = null; upd.error = ""; upd.status = progressText(null);
+  upd.downloading = true; upd.progress = null; upd.error = ""; upd.errorFrom = ""; upd.status = progressText(null);
   const at = (share: number, bytes?: number) => {
     upd.progress = typeof share === "number" && Number.isFinite(share) && share >= 0 ? Math.min(1, share) : null;
     upd.status = progressText(upd.progress, bytes);
@@ -278,7 +282,7 @@ async function track(go: (at: (share: number, bytes?: number) => void) => Promis
     await go(at);
     upd.ready = true; upd.status = `Version ${upd.latest} is ready to install`; lastDlFail = 0;
   } catch (e) {
-    upd.error = said(e, "The download didn't finish"); upd.status = ""; lastDlFail = Date.now();
+    upd.error = said(e, "The download didn't finish"); upd.errorFrom = "download"; upd.status = ""; lastDlFail = Date.now();
   } finally { upd.downloading = false; upd.progress = null; }
 }
 
@@ -293,9 +297,9 @@ async function androidProgress(a: Plugin, at: (share: number, bytes?: number) =>
  *  asks first. */
 export async function install(): Promise<void> {
   if (!upd.ready || upd.installing) return;
-  upd.error = ""; upd.installing = true;
+  upd.error = ""; upd.errorFrom = ""; upd.installing = true;
   try { const d = desktop(); if (d) await d.install(); else await android()?.install!(); }
-  catch (e) { upd.error = said(e, "Could not start the installer"); }
+  catch (e) { upd.error = said(e, "Could not start the installer"); upd.errorFrom = "install"; }
   finally { upd.installing = false; }
 }
 
@@ -342,3 +346,6 @@ export function startAppUpdates() {
   addEventListener("online", () => void tick());
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { void refreshNotify(); void tick(); } });
 }
+
+/** a .deb / .rpm: Install asks for the system password, and nothing installs when the app is closed */
+export const isPackage = () => upd.kind === "deb" || upd.kind === "rpm";

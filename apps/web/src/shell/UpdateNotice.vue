@@ -8,7 +8,8 @@
 // nothing typed is interrupted (C-31). On a computer it floats at the bottom corner; on a phone it sits in the dock above
 // the tabs, and the page's end moves up by its height (--upnh, measured).
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { upd, notice, noticeShown, closeNotice, download, install } from "../core/appUpdate";
+import { upd, notice, noticeShown, closeNotice, download, install, isPackage } from "../core/appUpdate";
+import { pctOf } from "../core/releases";
 import { tMsg } from "../core/msg";
 import { t } from "../core/i18n";
 import { page, openUpdates } from "./nav";
@@ -17,10 +18,12 @@ import Icon from "../components/Icon.vue";
 const onDesktop = !!(globalThis as { calcUpdate?: unknown }).calcUpdate;
 const shown = computed(() => noticeShown({ latest: upd.latest, closedFor: notice.closedFor, onSettings: page.value === "settings" }));
 const title = computed(() => (upd.ready ? t("upd.ready", { v: upd.latest }) : t("upd.available", { v: upd.latest })));
-const sub = computed(() => (upd.downloading ? tMsg(upd.status) : upd.error ? tMsg(upd.error) : upd.current ? t("upd.have", { v: upd.current }) : ""));
+const sub = computed(() => (upd.downloading ? tMsg(upd.status) : upd.error && upd.errorFrom !== "check" ? tMsg(upd.error) : upd.current ? t("upd.have", { v: upd.current }) : ""));
 // a .deb / .rpm installs through the system's password prompt; the other desktop copies restart on the new version
-const installLabel = computed(() => (onDesktop && upd.kind !== "deb" && upd.kind !== "rpm" ? t("set.restartUpdate") : t("set.install")));
-const pct = computed(() => (upd.progress != null ? Math.floor(upd.progress * 100) : null));
+const installLabel = computed(() => (onDesktop && !isPackage() ? t("set.restartUpdate") : t("set.install")));
+const pct = computed(() => (upd.progress != null ? pctOf(upd.progress) : null));
+// the system notification's click (desktop): the window comes back and this opens Settings → App & updates
+(globalThis as { calcUpdate?: { onOpen?: (cb: () => void) => void } }).calcUpdate?.onOpen?.(openUpdates);
 const openPage = () => { if (upd.page) window.open(upd.page, "_blank", "noopener"); };
 
 const el = ref<HTMLElement | null>(null);
@@ -84,6 +87,9 @@ onBeforeUnmount(() => { ro?.disconnect(); root.style.removeProperty("--upnh"); }
 
 /* computer: floats in the bottom corner, clear of the calculator in the middle; the short messages keep above it */
 html:not(.phone) .upn { position: fixed; inset-inline-end: 20px; bottom: calc(20px + var(--sb)); z-index: 390; width: min(460px, calc(100vw - 40px)); box-shadow: var(--shadow-pop); }
+/* the page ends above the notice, so the last lines of a long page are never under it */
+html:not(.phone):has(.upn) main { padding-bottom: calc(90px + var(--sb) + var(--upnh, 0px)); }
+html.dframe:not(.phone):has(.upn) main { padding-bottom: calc(90px - var(--tb) + var(--sb) + var(--upnh, 0px)); }
 html:not(.phone):has(.upn) .tst { bottom: calc(32px + var(--sb) + var(--upnh, 0px)); }
 /* phone: in the dock above the tabs, buttons on their own line under the text so the title keeps the width; the dock's
    room (--pdock) grows by its height, so the page and the calculator keep clear of it */

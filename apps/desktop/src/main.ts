@@ -254,14 +254,14 @@ type DoneTexts = Record<(typeof TEXT_KEYS)[number], string>;
 /** The page's words for the notification (in the language it shows), or null when they aren't four short strings. */
 function doneTexts(x: unknown): DoneTexts | null {
   const o = x as Record<string, unknown> | null;
-  return o && typeof o === "object" && TEXT_KEYS.every((k) => typeof o[k] === "string" && (o[k] as string).length <= 200) ? (o as DoneTexts) : null;
+  return o && typeof o === "object" && TEXT_KEYS.every((k) => typeof o[k] === "string" && (o[k] as string).length <= 200 && !/[<>&\u0000-\u001f]/.test(o[k] as string)) ? (o as DoneTexts) : null;
 }
 /** When a download ends while the app is behind other windows (often an automatic one), a system notification, as Motus
- *  and Money Manager do; a click brings the window back, where the update notice has Install. In front, the page says it. */
+ *  and Money Manager do; a click brings the window back on Settings → App & updates, where Install is. In front, the page says it. */
 function updateDone(title: string, body: string) {
   if (!Notification.isSupported() || !win || win.isFocused()) return;
   updateNotice = new Notification({ title, body, icon: path.join(__dirname, "icon.png") });
-  updateNotice.on("click", () => { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
+  updateNotice.on("click", () => { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); win.webContents.send("update:open"); });
   updateNotice.show();
 }
 let checkSession: Electron.Session | null = null;

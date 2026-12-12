@@ -16,6 +16,8 @@ if (process.platform !== "darwin") contextBridge.exposeInMainWorld("desktopFrame
 let onProgress: ((share: number) => void) | null = null;
 // a share 0-1, or -1 while the size is unknown; anything else is dropped
 ipcRenderer.on("update:progress", (_e, p: unknown) => { if (typeof p === "number" && Number.isFinite(p) && p >= -1 && p <= 1) onProgress?.(p); });
+let onOpen: (() => void) | null = null;
+ipcRenderer.on("update:open", () => { onOpen?.(); });
 contextBridge.exposeInMainWorld("calcUpdate", {
   version: () => ipcRenderer.invoke("update:version"),
   mode: () => ipcRenderer.invoke("update:mode"),
@@ -24,5 +26,6 @@ contextBridge.exposeInMainWorld("calcUpdate", {
   download: (version: string, onQuit?: boolean, texts?: unknown) => ipcRenderer.invoke("update:download", String(version), onQuit === true, texts),
   installOnQuit: (on: boolean) => ipcRenderer.invoke("update:onQuit", on === true),
   onProgress: (cb: (share: number) => void) => { onProgress = typeof cb === "function" ? cb : null; },
+  onOpen: (cb: () => void) => { onOpen = typeof cb === "function" ? cb : null; },
   install: () => ipcRenderer.invoke("update:install"),
 });

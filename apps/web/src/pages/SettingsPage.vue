@@ -35,14 +35,14 @@ const rateDate = (d: string) => new Date(d + "T12:00:00Z").toLocaleDateString(lo
 // --- end Converter / Currency rates ---
 
 // --- App & updates (C-27, C-52: Motus's App & Versions) ---
-import { appUpdates, onAndroid, upd, checkNow, download, install, setAuto, setEvery, setAutoDownload, setWifiOnly, askNotify, refreshNotify, EVERY_CHOICES, type Every } from "../core/appUpdate";
+import { appUpdates, onAndroid, upd, isPackage, checkNow, download, install, setAuto, setEvery, setAutoDownload, setWifiOnly, askNotify, refreshNotify, EVERY_CHOICES, type Every } from "../core/appUpdate";
 import { pctOf, progressText, REPO_URL } from "../core/releases";
 import { webUpd, checkWebNow, restartWeb } from "../core/update";
 const inApp = appUpdates();
 const isAndroid = onAndroid();
 const onDesktop = !!(globalThis as { calcUpdate?: unknown }).calcUpdate;
 /** the desktop .deb / .rpm: Install asks for the system password, and nothing installs when the app is closed */
-const isPackage = computed(() => upd.kind === "deb" || upd.kind === "rpm");
+const isPackageCopy = computed(() => isPackage());
 if (isAndroid) void refreshNotify();
 const when = (ms: number) => new Date(ms).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
 /** a GitHub page (the release, all releases, the repository): a link, which the desktop app opens in the browser (its
@@ -57,7 +57,7 @@ const updTitle = computed(() => (upd.checking ? t("set.checking") : upd.error ? 
 const updHint = computed(() => {
   if (upd.downloading) return tMsg(upd.status);
   if (upd.latest && upd.mode === "link") return t("set.linkHint");
-  if (upd.latest && upd.ready) return !onDesktop ? t("set.readyAndroid") : isPackage.value ? t("set.readyPackage") : upd.autoDownload ? t("set.readyDesktopQuit") : t("set.readyDesktop");
+  if (upd.latest && upd.ready) return !onDesktop ? t("set.readyAndroid") : isPackageCopy.value ? t("set.readyPackage") : upd.autoDownload ? t("set.readyDesktopQuit") : t("set.readyDesktop");
   if (upd.latest) return t("set.downloadHint");
   return upd.lastCheck ? t("set.checkedAtCap", { when: when(upd.lastCheck) }) : "";
 });
@@ -181,7 +181,7 @@ const LANG_OPTIONS = computed(() => [
             <template v-if="upd.latest && !upd.checking">
               <button v-if="upd.mode === 'link'" type="button" class="btn s" @click="openUrl(upd.page)">{{ t("set.releasePage") }}</button>
               <button v-else-if="!upd.ready" type="button" class="btn s" :disabled="upd.downloading" @click="download(true)">{{ upd.downloading ? (upd.progress != null ? t("set.pct", { p: pctOf(upd.progress) }) : t("msg.downloading")) : t("set.download") }}</button>
-              <button v-else type="button" class="btn s" :disabled="upd.installing" @click="install()">{{ onDesktop && !isPackage ? t("set.restartUpdate") : t("set.install") }}</button>
+              <button v-else type="button" class="btn s" :disabled="upd.installing" @click="install()">{{ onDesktop && !isPackageCopy ? t("set.restartUpdate") : t("set.install") }}</button>
             </template>
           </div>
           <div v-else class="li" aria-live="polite">
@@ -209,7 +209,7 @@ const LANG_OPTIONS = computed(() => [
             <AppSelect :model-value="upd.every" :options="EVERY_OPTIONS" :title="t('set.howOften')" @update:model-value="(v: Every) => setEvery(v)" />
           </div>
           <label v-if="upd.auto && upd.mode === 'install'" class="li tg">
-            <Icon name="download" /><div class="grow"><div class="t">{{ t("set.autoDownload") }}</div><div class="s">{{ !onDesktop ? t("set.autoDownloadAndroid") : isPackage ? t("set.autoDownloadPackage") : t("set.autoDownloadDesktop") }}</div></div>
+            <Icon name="download" /><div class="grow"><div class="t">{{ t("set.autoDownload") }}</div><div class="s">{{ !onDesktop ? t("set.autoDownloadAndroid") : isPackageCopy ? t("set.autoDownloadPackage") : t("set.autoDownloadDesktop") }}</div></div>
             <input :checked="upd.autoDownload" type="checkbox" @change="setAutoDownload(($event.target as HTMLInputElement).checked)" />
           </label>
           <label v-if="upd.auto && upd.autoDownload && upd.mode === 'install' && upd.canTellMetered" class="li tg">
