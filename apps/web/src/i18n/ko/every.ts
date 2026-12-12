@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "개수",
   "every.sum": "합계",
   "every.numbers": "숫자",
-  "every.listNote": "숫자를 한 줄에 하나씩 쓰거나 세미콜론으로 구분하세요. 각각 계산식이어도 됩니다: 12.50 + 8.20.",
+  "every.listNote": "숫자를 한 줄에 하나씩 쓰거나 세미콜론으로 구분하세요. 각각 계산식이어도 됩니다: {ex}.",
   "every.enterNumbers": "숫자를 입력하세요.",
 };

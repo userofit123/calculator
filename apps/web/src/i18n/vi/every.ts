@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "Số lượng",
   "every.sum": "Tổng",
   "every.numbers": "Các số",
-  "every.listNote": "Viết mỗi số trên một dòng riêng hoặc ngăn cách bằng dấu chấm phẩy. Mỗi số có thể là một phép tính: 12,50 + 8,20.",
+  "every.listNote": "Viết mỗi số trên một dòng riêng hoặc ngăn cách bằng dấu chấm phẩy. Mỗi số có thể là một phép tính: {ex}.",
   "every.enterNumbers": "Hãy nhập vài số.",
 };

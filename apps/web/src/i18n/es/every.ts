@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "Cantidad",
   "every.sum": "Suma",
   "every.numbers": "Números",
-  "every.listNote": "Pon cada número en su propia línea o sepáralos con punto y coma. Cada uno puede ser una suma: 12.50 + 8.20.",
+  "every.listNote": "Pon cada número en su propia línea o sepáralos con punto y coma. Cada uno puede ser una suma: {ex}.",
   "every.enterNumbers": "Introduce algunos números.",
 };

@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "Кількість",
   "every.sum": "Сума",
   "every.numbers": "Числа",
-  "every.listNote": "Пишіть кожне число з нового рядка або розділяйте крапкою з комою. Кожне може бути виразом: 12,50 + 8,20.",
+  "every.listNote": "Пишіть кожне число з нового рядка або розділяйте крапкою з комою. Кожне може бути виразом: {ex}.",
   "every.enterNumbers": "Введіть кілька чисел.",
 };

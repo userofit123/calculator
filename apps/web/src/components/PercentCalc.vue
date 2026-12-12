@@ -99,10 +99,9 @@ const disc = computed(() => out([rd(st.price)], [rd(st.off1, true), rd(st.off2, 
 // the field holds the whole list; the average is the big row, with how many numbers were read and their sum
 const avg = computed(() => {
   const l = readList(st.list, settings.decimalMark);
-  const a = l && !isErr(l) ? average(l.items) : null;
-  const first: Num = !l || isErr(l) ? l : a && !isErr(a) ? { q: a.mean, approx: l.approx } : null;
-  return out([first], [], ([mean], _, p) => {
-    if (!a || isErr(a)) return;
+  if (!l || isErr(l)) return out([l], [], () => {});
+  const a = average(l.items);
+  return out([{ q: a.mean, approx: l.approx }], [], ([mean], _, p) => {
     p.num(t("every.average"), mean!, true);
     p.num(t("every.count"), a.count);
     p.num(t("every.sum"), a.sum);
@@ -112,6 +111,7 @@ const avg = computed(() => {
 /** "Copy sale price" (English puts the row's name in lower case; Hebrew has no case) */
 const copyTitle = (label: string) => t("every.copyRow", { label: lower(label) });
 const listPh = computed(() => (settings.decimalMark === "," ? "12; 7,5; 30" : "12; 7.5; 30"));
+const listNote = computed(() => t("every.listNote", { ex: settings.decimalMark === "," ? "12,50 + 8,20" : "12.50 + 8.20" }));
 const ph = computed(() => (settings.decimalMark === "," ? "0,00" : "0.00"));
 </script>
 
@@ -172,7 +172,7 @@ const ph = computed(() => (settings.decimalMark === "," ? "0,00" : "0.00"));
     <div v-else-if="tool === 'average'" class="egrid">
       <div class="card ecard">
         <div class="fld"><label for="e-list">{{ t("every.numbers") }}</label><textarea id="e-list" v-model="st.list" class="num" dir="ltr" rows="6" inputmode="decimal" autocomplete="off" spellcheck="false" :placeholder="listPh" aria-describedby="e-list-note"></textarea></div>
-        <div id="e-list-note" class="enote">{{ t("every.listNote") }}</div>
+        <div id="e-list-note" class="enote">{{ listNote }}</div>
       </div>
       <div class="card ecard" aria-live="polite">
         <template v-for="o in [avg]" :key="'avg'">

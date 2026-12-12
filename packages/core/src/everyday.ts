@@ -106,26 +106,40 @@ export function tipSplit(bill: Q, tipPercent: Q, people: Q = ONE, roundUp = fals
 }
 
 // ---- Average ----
-/** A list of numbers typed in one field: split by a new line or ";", and by "," when "." is the decimal mark (but not a
- *  comma that groups thousands, 1,234). Each item is read like a field, so it may be a sum. Empty items are skipped;
- *  null when there are none; the first item that can't be worked out gives its error. */
-export function readList(text: string, decimalMark: "." | "," = "."): { items: Q[]; approx: boolean } | Fail | null {
-  const cut = decimalMark === "," ? /[\n;]/ : /[\n;]|,(?!\d{3}(?!\d))/;
+/** A list of numbers typed in one field: split by a new line or ";" (and by "," when "." is the decimal mark), but only
+ *  outside brackets, so log(8; 2) stays whole. A run of digits and commas that is a valid thousands group (1,234 or
+ *  5,250) is one number; any other run splits at every comma (10,20,300 is three numbers). Each item is read like a
+ *  field, so it may be a sum. Empty items are skipped; null when there are none; the first item that can't be worked
+ *  out gives its error. */
+export function readList(text: string, decimalMark: "." | "," = "."): { items: [Q, ...Q[]]; approx: boolean } | Fail | null {
+  const commaSplits = decimalMark === ".";
+  const src = commaSplits ? text.replace(/(?<![\d.])\d(?:,?\d)*/g, (run) => (/^\d{1,3}(,\d{3})+$/.test(run) ? run.replaceAll(",", "") : run)) : text;
+  const parts: string[] = [];
+  let depth = 0, from = 0;
+  for (let i = 0; i <= src.length; i++) {
+    const c = src[i];
+    if (c === "(") depth++;
+    else if (c === ")") depth = Math.max(0, depth - 1);
+    if (i === src.length || (depth === 0 && (c === "\n" || c === ";" || (commaSplits && c === ",")))) {
+      parts.push(src.slice(from, i));
+      from = i + 1;
+    }
+  }
   const items: Q[] = [];
   let approx = false;
-  for (const part of text.split(cut)) {
+  for (const part of parts) {
     const r = readNumber(part, decimalMark);
     if (!r) continue;
     if ("error" in r) return r;
     items.push(r.q);
     approx ||= r.approx;
   }
-  return items.length ? { items, approx } : null;
+  const [first, ...rest] = items;
+  return first ? { items: [first, ...rest], approx } : null;
 }
 
 /** The mean of a list of numbers, with their sum and how many there are (exact: 0.1, 0.2 and 0.3 average 0.2) */
-export function average(values: Q[]): Res<{ mean: Q; sum: Q; count: Q }> {
-  if (!values.length) return { error: "Enter at least one number" };
+export function average(values: [Q, ...Q[]]): { mean: Q; sum: Q; count: Q } {
   const sum = values.reduce(add, ZERO);
   return { mean: div(sum, q(BigInt(values.length))), sum, count: q(BigInt(values.length)) };
 }

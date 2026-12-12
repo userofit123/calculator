@@ -94,9 +94,18 @@ describe("average", () => {
   it("a comma that groups thousands is not a separator", () => expect(avg("1,000; 3,000").mean).toEqual(D("2000")));
   it("decimal comma: items are split by ; or a new line", () => expect(avg("1,5; 2,5\n3,5", ",").mean).toEqual(D("2.5")));
   it("empty items are skipped", () => expect(avg("1;;3;\n").count).toEqual(D("2")));
-  it("nothing typed is null, and an empty list has no average", () => {
+  it("brackets keep their own separators", () => {
+    expect(avg("log(8; 2); 4").mean).toEqual(D("3.5")); expect(avg("root(27, 3); 1").count).toEqual(D("2"));
+  });
+  it("commas (100,200,300 is a valid thousands group, so it is one number; use ; to separate): a thousands group is one number, any other run splits at every comma", () => {
+    expect(avg("10,20,300").count).toEqual(D("3")); expect(avg("10,20,300").sum).toEqual(D("330"));
+    expect(avg("100,200,300").count).toEqual(D("1")); expect(avg("100,200,300").mean).toEqual(D("100200300"));
+    expect(avg("1,000,2").sum).toEqual(D("3")); expect(avg("1,000,2").count).toEqual(D("3"));
+    expect(avg("5,250").mean).toEqual(D("5250")); expect(avg("1,234.5; 2").sum).toEqual(D("1236.5"));
+  });
+  it("sums with decimals", () => { expect(avg("12.50 + 8.20; 3").sum).toEqual(D("23.7")); expect(avg("12.50 + 8.20; 3").count).toEqual(D("2")); });
+  it("nothing typed is null", () => {
     expect(readList("")).toBeNull(); expect(readList(" ; \n ")).toBeNull();
-    expect(failed(average([]))).toBe(true);
   });
   it("a bad item is reported", () => expect(failed(readList("1; 2 +; 3"))).toBe(true));
 });

@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "Adet",
   "every.sum": "Toplam",
   "every.numbers": "Sayılar",
-  "every.listNote": "Her sayıyı ayrı bir satıra yazın veya noktalı virgülle ayırın. Her biri bir işlem olabilir: 12,50 + 8,20.",
+  "every.listNote": "Her sayıyı ayrı bir satıra yazın veya noktalı virgülle ayırın. Her biri bir işlem olabilir: {ex}.",
   "every.enterNumbers": "Birkaç sayı girin.",
 };

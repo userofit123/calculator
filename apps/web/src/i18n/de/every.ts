@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "Anzahl",
   "every.sum": "Summe",
   "every.numbers": "Zahlen",
-  "every.listNote": "Jede Zahl in eine eigene Zeile schreiben oder mit Semikolon trennen. Jede kann eine Rechnung sein: 12,50 + 8,20.",
+  "every.listNote": "Jede Zahl in eine eigene Zeile schreiben oder mit Semikolon trennen. Jede kann eine Rechnung sein: {ex}.",
   "every.enterNumbers": "Zahlen eingeben.",
 };

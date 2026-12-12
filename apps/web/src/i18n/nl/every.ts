@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "Aantal",
   "every.sum": "Som",
   "every.numbers": "Getallen",
-  "every.listNote": "Zet elk getal op een eigen regel of scheid ze met puntkomma's. Elk getal mag een som zijn: 12,50 + 8,20.",
+  "every.listNote": "Zet elk getal op een eigen regel of scheid ze met puntkomma's. Elk getal mag een som zijn: {ex}.",
   "every.enterNumbers": "Voer enkele getallen in.",
 };

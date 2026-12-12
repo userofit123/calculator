@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "العدد",
   "every.sum": "المجموع",
   "every.numbers": "الأرقام",
-  "every.listNote": "اكتب كل رقم في سطر مستقل أو افصل بينها بفاصلة منقوطة. يمكن أن يكون كل رقم عملية حسابية: 12.50 + 8.20.",
+  "every.listNote": "اكتب كل رقم في سطر مستقل أو افصل بينها بفاصلة منقوطة. يمكن أن يكون كل رقم عملية حسابية: {ex}.",
   "every.enterNumbers": "أدخل بعض الأرقام.",
 };

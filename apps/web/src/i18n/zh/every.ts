@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "个数",
   "every.sum": "总和",
   "every.numbers": "数字",
-  "every.listNote": "每个数字单独一行，或用分号隔开。每个都可以是算式：12.50 + 8.20。",
+  "every.listNote": "每个数字单独一行，或用分号隔开。每个都可以是算式：{ex}。",
   "every.enterNumbers": "请输入一些数字。",
 };

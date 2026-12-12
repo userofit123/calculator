@@ -34,6 +34,6 @@ export const every: Record<keyof typeof EN, string> = {
   "every.count": "गिनती",
   "every.sum": "जोड़",
   "every.numbers": "संख्याएँ",
-  "every.listNote": "हर संख्या अलग पंक्ति में लिखें या अर्धविराम से अलग करें। हर एक कोई जोड़-घटाव भी हो सकता है: 12.50 + 8.20।",
+  "every.listNote": "हर संख्या अलग पंक्ति में लिखें या अर्धविराम से अलग करें। हर एक कोई जोड़-घटाव भी हो सकता है: {ex}।",
   "every.enterNumbers": "कुछ संख्याएँ दर्ज करें।",
 };

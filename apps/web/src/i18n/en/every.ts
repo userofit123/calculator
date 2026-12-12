@@ -33,6 +33,6 @@ export const every = {
   "every.count": "Count",
   "every.sum": "Sum",
   "every.numbers": "Numbers",
-  "every.listNote": "Put each number on its own line or separate them with semicolons. Each can be a sum: 12.50 + 8.20.",
+  "every.listNote": "Put each number on its own line or separate them with semicolons. Each can be a sum: {ex}.",
   "every.enterNumbers": "Enter some numbers.",
 } as const;
