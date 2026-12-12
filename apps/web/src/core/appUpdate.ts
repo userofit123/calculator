@@ -29,12 +29,15 @@ interface DesktopBridge {
    *  Linux copy) or "dev" */
   kind?(): Promise<string>;
   latest(): Promise<unknown>;
-  /** onQuit: install the download when the app is closed (only when the person chose automatic downloads) */
-  download(version: string, onQuit?: boolean): Promise<void>;
+  /** onQuit: install the download when the app is closed (only when the person chose automatic downloads); texts: the
+   *  system notification's words when the download ends while the window is in the back */
+  download(version: string, onQuit?: boolean, texts?: DoneTexts): Promise<void>;
   onProgress(cb: (share: number) => void): void;
   installOnQuit?(on: boolean): Promise<void>;
   install(): Promise<void>;
 }
+/** The desktop's system notification when a download ends behind other windows (as Motus and Money Manager do). */
+interface DoneTexts { ready: string; readyText: string; failed: string; failedText: string }
 type Plugin = { [m: string]: ((a?: unknown) => Promise<unknown>) | undefined } & { addListener?: (ev: string, cb: (e: never) => void) => Promise<{ remove(): void }> | { remove(): void } };
 const g = globalThis as { calcUpdate?: DesktopBridge; Capacitor?: { getPlatform?: () => string; Plugins?: Record<string, Plugin> } };
 const desktop = () => g.calcUpdate;
@@ -96,6 +99,16 @@ const save = () => writeJson(KEY, { auto: upd.auto, every: upd.every, autoDownlo
 /** A check that got an answer, also the web app's service-worker check (core/update.ts): for "Checked ..." and How often. */
 export function noteCheck() { upd.lastCheck = Date.now(); save(); }
 let manifest: AndroidManifest | null = null;
+
+/** The update notice (shell/UpdateNotice.vue, as in Motus and Money Manager): closed by the person for one version, kept
+ *  on this device; a newer version shows it again. */
+const CLOSED_KEY = "calcUpdClosed";
+const closedSaved = readJson<unknown>(CLOSED_KEY, "");
+export const notice = reactive({ closedFor: typeof closedSaved === "string" ? closedSaved : "" });
+export function closeNotice() { notice.closedFor = upd.latest; writeJson(CLOSED_KEY, upd.latest); }
+/** Whether the notice shows: a newer version was found and the notice wasn't closed for it, and Settings isn't open
+ *  (App & updates says all of it there). */
+export const noticeShown = (s: { latest: string; closedFor: string; onSettings: boolean }) => !!s.latest && s.closedFor !== s.latest && !s.onSettings;
 
 /** Answers that mean "nothing to update to" rather than "the check failed": the check counts as made. */
 export const NO_RELEASE = "No release yet";
@@ -229,7 +242,11 @@ export async function download(byHand = false): Promise<void> {
   if (byHand && upd.notify === "prompt") await askNotify();
   await track(async (at) => {
     const d = desktop(), a = android();
-    if (d) { d.onProgress((p) => at(p)); await d.download(upd.latest, upd.autoDownload); }
+    if (d) {
+      const v = upd.latest;
+      d.onProgress((p) => at(p));
+      await d.download(v, upd.autoDownload, { ready: t("upd.ready", { v }), readyText: t("upd.nReadyText", { v }), failed: t("upd.nFailed"), failedText: t("upd.nFailedText") });
+    }
     else if (a) {
       const m = manifest;
       if (!m || m.version !== upd.latest) throw new Error("Check for updates again first");

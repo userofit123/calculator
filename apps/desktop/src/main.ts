@@ -2,7 +2,7 @@
 // No server, no account, nothing loaded from the internet: the pages come through the app:// scheme below. The page's
 // only outside requests are the optional currency-rate refreshes (public central-bank rate files, allowed below); the
 // optional update check (Settings → App & updates) is made here in the main process, in its own sessions, never by the page.
-import { app, BrowserWindow, Menu, ipcMain, nativeTheme, protocol, session, shell, screen } from "electron";
+import { app, BrowserWindow, Menu, Notification, ipcMain, nativeTheme, protocol, session, shell, screen } from "electron";
 import { autoUpdater } from "electron-updater";
 import fs from "node:fs";
 import path from "node:path";
@@ -247,6 +247,23 @@ const PACKAGE = ((): "deb" | "rpm" | "" => {
 // "install": electron-updater can replace this copy (the AppImage, the Windows installer, the .deb / .rpm); "link":
 // running from the source (or a macOS copy, which isn't signed), updated from the release page
 const updateMode = (): "install" | "link" => (app.isPackaged && (process.platform === "win32" || (process.platform === "linux" && (!!process.env.APPIMAGE || !!PACKAGE))) ? "install" : "link");
+// held here: a notification that is garbage-collected loses its click
+let updateNotice: Notification | null = null;
+const TEXT_KEYS = ["ready", "readyText", "failed", "failedText"] as const;
+type DoneTexts = Record<(typeof TEXT_KEYS)[number], string>;
+/** The page's words for the notification (in the language it shows), or null when they aren't four short strings. */
+function doneTexts(x: unknown): DoneTexts | null {
+  const o = x as Record<string, unknown> | null;
+  return o && typeof o === "object" && TEXT_KEYS.every((k) => typeof o[k] === "string" && (o[k] as string).length <= 200) ? (o as DoneTexts) : null;
+}
+/** When a download ends while the app is behind other windows (often an automatic one), a system notification, as Motus
+ *  and Money Manager do; a click brings the window back, where the update notice has Install. In front, the page says it. */
+function updateDone(title: string, body: string) {
+  if (!Notification.isSupported() || !win || win.isFocused()) return;
+  updateNotice = new Notification({ title, body, icon: path.join(__dirname, "icon.png") });
+  updateNotice.on("click", () => { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
+  updateNotice.show();
+}
 let checkSession: Electron.Session | null = null;
 let downloaded = "";
 function fromApp(e: Electron.IpcMainInvokeEvent) { return !!win && e.sender === win.webContents && e.senderFrame?.url.startsWith(ORIGIN + "/"); }
@@ -282,8 +299,9 @@ function startUpdates() {
     const assets = Array.isArray(j.assets) ? (j.assets as Record<string, unknown>[]).map((a) => ({ name: a.name, browser_download_url: a.browser_download_url })) : [];
     return { tag_name: j.tag_name, body: j.body, html_url: j.html_url, draft: j.draft, prerelease: j.prerelease, assets };
   });
-  ipcMain.handle("update:download", async (e, want: unknown, onQuit: unknown) => {
+  ipcMain.handle("update:download", async (e, want: unknown, onQuit: unknown, words: unknown) => {
     if (!fromApp(e) || updateMode() !== "install" || typeof want !== "string" || (onQuit !== undefined && typeof onQuit !== "boolean")) throw new Error("Not allowed");
+    const texts = doneTexts(words);
     quietUpdater();
     autoUpdater.autoDownload = false;
     autoUpdater.autoInstallOnAppQuit = false;
@@ -309,7 +327,9 @@ function startUpdates() {
       downloaded = v;
       // installs when the app is closed only when the person chose automatic downloads (never a .deb / .rpm)
       installOnQuit(onQuit === true);
+      if (texts) updateDone(texts.ready, texts.readyText);
     } catch (err) {
+      if (texts) updateDone(texts.failed, texts.failedText);
       throw new Error((err as Error)?.message?.startsWith("A different") ? (err as Error).message : "The download didn't finish or didn't match: try again");
     } finally { win?.setProgressBar(-1); }
   });

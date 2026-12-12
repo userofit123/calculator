@@ -19,6 +19,13 @@ export const common = {
   "upd.nReadyText": "Calculator {v} is downloaded and checked",
   "upd.nFailed": "Update failed",
   "upd.nFailedText": "The download didn't finish. Open the app to try again.",
+  // the update notice (shell/UpdateNotice.vue) and Settings → App & updates
+  "set.releasePage": "Release page",
+  "set.download": "Download",
+  "set.install": "Install",
+  "set.restartUpdate": "Restart to update",
+  "upd.have": "You have version {v}",
+  "upd.view": "View",
   "c.copied": "Copied",
   "c.couldntCopy": "Couldn't copy",
   "c.copy": "Copy",

@@ -5,7 +5,7 @@ vi.hoisted(() => {
   const m = new Map<string, string>();
   (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, String(v)), removeItem: (k: string) => void m.delete(k) };
 });
-import { checkNow, checkedThisRunNow, checkDue, autoDownloadDue, nothingNew, EVERY, GAP, EVERY_CHOICES, RETRY_GAP, NO_RELEASE, NO_ANDROID } from "../src/core/appUpdate";
+import { checkNow, checkedThisRunNow, checkDue, autoDownloadDue, nothingNew, noticeShown, closeNotice, notice, upd, download, EVERY, GAP, EVERY_CHOICES, RETRY_GAP, NO_RELEASE, NO_ANDROID } from "../src/core/appUpdate";
 import { readRelease, shareOf, pctOf, progressText } from "../src/core/releases";
 import { tMsg, knownMsg } from "../src/core/msg";
 
@@ -127,6 +127,52 @@ describe("checkNow and \"every time the app opens\"", () => {
     g.calcUpdate = bridge(async () => ({ tag_name: "v1.0.0", html_url: "https://github.com/x/y/releases/tag/v1.0.0", body: "", draft: false, prerelease: false }));
     await checkNow();
     expect(checkedThisRunNow()).toBe(true);
+    delete g.calcUpdate;
+  });
+});
+
+describe("the update notice (C-77, as in Motus and Money Manager)", () => {
+  it("shows when a newer version was found, not when up to date or offline (nothing found)", () => {
+    expect(noticeShown({ latest: "0.3.6", closedFor: "", onSettings: false })).toBe(true);
+    expect(noticeShown({ latest: "", closedFor: "", onSettings: false })).toBe(false);
+  });
+  it("keeps out of the way on Settings, where App & updates says it all", () => {
+    expect(noticeShown({ latest: "0.3.6", closedFor: "", onSettings: true })).toBe(false);
+  });
+  it("closed for one version stays closed for it; a newer version shows again", () => {
+    expect(noticeShown({ latest: "0.3.6", closedFor: "0.3.6", onSettings: false })).toBe(false);
+    expect(noticeShown({ latest: "0.3.7", closedFor: "0.3.6", onSettings: false })).toBe(true);
+  });
+  it("closing remembers the version on this device", () => {
+    upd.latest = "0.3.6";
+    closeNotice();
+    expect(notice.closedFor).toBe("0.3.6");
+    expect(JSON.parse(localStorage.getItem("calcUpdClosed")!)).toBe("0.3.6");
+    upd.latest = "";
+  });
+  const g = globalThis as { calcUpdate?: unknown };
+  const rel = (v: string) => ({ tag_name: "v" + v, html_url: "https://github.com/userofit123/calculator/releases/tag/v" + v, body: "", draft: false, prerelease: false });
+  it("offline: the check fails quietly (no throw), offers nothing and shows no notice", async () => {
+    g.calcUpdate = { version: async () => "0.3.5", mode: async () => "link", kind: async () => "AppImage", latest: async () => { throw new Error("Could not reach GitHub"); } };
+    await expect(checkNow()).resolves.toBeUndefined();
+    expect(upd.error).toBe("Could not reach GitHub");
+    expect(upd.latest).toBe("");
+    expect(noticeShown({ latest: upd.latest, closedFor: "", onSettings: false })).toBe(false);
+    delete g.calcUpdate;
+  });
+  it("a newer release is offered (version compared as numbers), and the desktop download gets the notification's words", async () => {
+    const calls: unknown[][] = [];
+    g.calcUpdate = { version: async () => "0.3.5", mode: async () => "install", kind: async () => "AppImage", latest: async () => rel("0.3.10"),
+      onProgress: () => {}, download: async (...a: unknown[]) => { calls.push(a); } };
+    upd.current = "0.3.5"; upd.mode = "install"; // the app's version is read once per run (an earlier test's bridge said 1.0.0)
+    await checkNow();
+    expect(upd.error).toBe("");
+    expect(upd.latest).toBe("0.3.10");
+    expect(noticeShown({ latest: upd.latest, closedFor: notice.closedFor, onSettings: false })).toBe(true);
+    await download(true);
+    expect(upd.ready).toBe(true);
+    expect(calls[0]![0]).toBe("0.3.10");
+    expect(calls[0]![2]).toMatchObject({ ready: "Version 0.3.10 is ready to install", failed: "Update failed" });
     delete g.calcUpdate;
   });
 });

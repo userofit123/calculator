@@ -47,6 +47,14 @@ export function go(name: PageName) {
   history.pushState(null, "", href(name));
   page.value = name;
 }
+/** Settings, scrolled to App & updates (the rail's Update button and the update notice). The page loads lazily: the
+ *  section is looked for a few times while it appears. */
+export function openUpdates() {
+  go("settings");
+  let n = 0;
+  const find = () => { const el = document.getElementById("updates"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); else if (n++ < 20) setTimeout(find, 50); };
+  setTimeout(find, 0);
+}
 // Back closes an open sheet first (the step is put back), otherwise it follows the address
 addEventListener("popstate", () => {
   if (sheetIsOpen()) { history.pushState(null, "", href(page.value)); closeTopSheet(); return; }

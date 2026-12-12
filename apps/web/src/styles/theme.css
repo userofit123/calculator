@@ -54,11 +54,11 @@ html[data-rad="sharp"] {
   --r-sheet: 6px;
 }
 
-html[data-rad="soft"] :is(.pop, .tst > div) {
+html[data-rad="soft"] :is(.pop, .tst > div, .upn) {
   border-radius: 12px;
 }
 
-html[data-rad="sharp"] :is(.pop, .tst > div) {
+html[data-rad="sharp"] :is(.pop, .tst > div, .upn) {
   border-radius: 4px;
 }
 

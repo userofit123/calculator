@@ -9,6 +9,7 @@ import { sheetIsOpen } from "../core/sheets";
 import { swipeBlocked, type SideScroller } from "../core/swipe";
 import Icon from "../components/Icon.vue";
 import UpdateButton from "./UpdateButton.vue";
+import UpdateNotice from "./UpdateNotice.vue";
 import { upd } from "../core/appUpdate";
 import { webUpd } from "../core/update";
 import { t as tr, rtl } from "../core/i18n";
@@ -118,9 +119,10 @@ function te(e: TouchEvent) {
 
 <template>
   <div v-if="dframe" id="dragbar" aria-hidden="true" />
-  <div class="pshell" :class="{ hasupd: !!upd.latest || webUpd.state === 'ready' }" @touchstart.passive="ts" @touchend.passive="te">
+  <div class="pshell" :class="{ hasupd: !upd.latest && webUpd.state === 'ready' }" @touchstart.passive="ts" @touchend.passive="te">
     <div class="pmain" role="main"><Transition :name="motion" mode="out-in" @after-enter="follow"><component :is="PAGES[page]" :key="page" /></Transition></div>
     <div class="dock">
+      <UpdateNotice />
       <UpdateButton phone />
       <div ref="bar" class="tabbar" role="navigation" :style="{ '--tabs': NAV.length }" :aria-label="tr('nav.menu')">
         <i ref="pill" class="tbi" style="transform-origin:0 0" aria-hidden="true" />

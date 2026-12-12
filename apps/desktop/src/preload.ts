@@ -21,7 +21,7 @@ contextBridge.exposeInMainWorld("calcUpdate", {
   mode: () => ipcRenderer.invoke("update:mode"),
   kind: () => ipcRenderer.invoke("update:kind"),
   latest: () => ipcRenderer.invoke("update:latest"),
-  download: (version: string, onQuit?: boolean) => ipcRenderer.invoke("update:download", String(version), onQuit === true),
+  download: (version: string, onQuit?: boolean, texts?: unknown) => ipcRenderer.invoke("update:download", String(version), onQuit === true, texts),
   installOnQuit: (on: boolean) => ipcRenderer.invoke("update:onQuit", on === true),
   onProgress: (cb: (share: number) => void) => { onProgress = typeof cb === "function" ? cb : null; },
   install: () => ipcRenderer.invoke("update:install"),

@@ -259,7 +259,6 @@ const LANG_OPTIONS = computed(() => [
 .pbar { height: 6px; margin-top: var(--lpy); border-radius: 3px; background: var(--s2); overflow: hidden; }
 .pbar i { display: block; height: 100%; background: var(--acc); border-radius: inherit; transition: width .25s; }
 .pbar i.busy { width: 30%; animation: pslide 1.2s ease-in-out infinite; }
-@keyframes pslide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 @media (prefers-reduced-motion: reduce) { .pbar i { transition: none; } .pbar i.busy { animation: none; width: 100%; opacity: .5; } }
 /* App & updates has three cards: the gap between blocks */
 #updates > .card + .card { margin-top: var(--spg); }

@@ -102,3 +102,5 @@ html.mo :is(.dgrid, .egrid, .pbases, .pbits, .updrow, .nb.upd, .cnote, .verr, .c
 .cvsw .ib svg { transition: none; }
 .spin { display: inline-block; width: 12px; height: 12px; margin-inline-start: 6px; vertical-align: -2px; border: 2px solid var(--ol); border-top-color: var(--acc); border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* a download bar while its size is unknown (Settings → App & updates, the update notice) */
+@keyframes pslide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
