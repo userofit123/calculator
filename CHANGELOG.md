@@ -6,6 +6,9 @@ docs/apps.md, Releases.
 
 ## Unreleased
 
+- The calculator has a new Average tab, next to Percent. Type any number of numbers, one per line or separated by
+  semicolons (each can be a sum), and it shows their average, how many there are and their total. It works offline.
+
 ## [0.3.4] - 2026-11-10
 
 - The converter has a new Time zone section, right after Currency: enter a date and time in one place and see the

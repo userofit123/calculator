@@ -30,4 +30,10 @@ export const every: Record<keyof typeof EN, string> = {
   "every.optional": "opcjonalnie",
   "every.discNote": "Drugi rabat liczony jest od już obniżonej ceny: 20%, a potem 10% to łącznie 28% rabatu. Kwota rabatu odejmowana jest na końcu.",
   "every.enterPrice": "Wpisz cenę i rabat.",
+  "every.average": "Średnia",
+  "every.count": "Ilość",
+  "every.sum": "Suma",
+  "every.numbers": "Liczby",
+  "every.listNote": "Wpisz każdą liczbę w osobnym wierszu lub oddziel je średnikami. Każda może być działaniem: 12,50 + 8,20.",
+  "every.enterNumbers": "Wpisz kilka liczb.",
 };

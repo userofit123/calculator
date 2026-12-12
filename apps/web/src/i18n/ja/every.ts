@@ -30,4 +30,10 @@ export const every: Record<keyof typeof EN, string> = {
   "every.optional": "省略可",
   "every.discNote": "2つ目の割引は、割引後の価格から引きます。20%のあと10%なら合計28%引きです。値引き額は最後に引きます。",
   "every.enterPrice": "価格と割引を入力してください。",
+  "every.average": "平均",
+  "every.count": "個数",
+  "every.sum": "合計",
+  "every.numbers": "数",
+  "every.listNote": "1行に1つずつ書くか、セミコロンで区切ります。それぞれ計算式でも構いません: 12.50 + 8.20。",
+  "every.enterNumbers": "数を入力してください。",
 };

@@ -35,7 +35,7 @@ export {
 } from "./dates";
 // Everyday helpers: percent, discount, tip and split (Calculator's Percent, Discount and Tip & Split modes, loaded only when chosen)
 export {
-  readNumber, round2, ceilQ, money, plain, percentOf, whatPercent, percentChange, addPercent, discount, tipSplit, failed,
+  readNumber, round2, ceilQ, money, plain, percentOf, whatPercent, percentChange, addPercent, discount, tipSplit, readList, average, failed,
   type Fail, type Res, type TipSplit,
 } from "./everyday";
 export { type Q } from "./rational";

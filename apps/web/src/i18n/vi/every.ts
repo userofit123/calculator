@@ -30,4 +30,10 @@ export const every: Record<keyof typeof EN, string> = {
   "every.optional": "không bắt buộc",
   "every.discNote": "Mức giảm thứ hai được tính trên giá đã giảm: 20% rồi 10% là giảm 28%. Số tiền giảm được trừ sau cùng.",
   "every.enterPrice": "Hãy nhập giá và mức giảm.",
+  "every.average": "Trung bình",
+  "every.count": "Số lượng",
+  "every.sum": "Tổng",
+  "every.numbers": "Các số",
+  "every.listNote": "Viết mỗi số trên một dòng riêng hoặc ngăn cách bằng dấu chấm phẩy. Mỗi số có thể là một phép tính: 12,50 + 8,20.",
+  "every.enterNumbers": "Hãy nhập vài số.",
 };

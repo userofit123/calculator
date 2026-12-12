@@ -8,9 +8,9 @@
 // Keyboard has no keys: earlier lines above one line to type whole sums in (KeyboardCalc: small, in the main bundle, as
 // a computer's first open starts in it).
 // Date has no display or keys: its forms (DateCalc, loaded when chosen) take their place, under the same mode switch.
-// Percent, Discount (PercentCalc) and Tip & Split (TipCalc) are forms the same way, loaded when chosen.
+// Percent, Discount, Average (PercentCalc) and Tip & Split (TipCalc) are forms the same way, loaded when chosen.
 // C-66: the top is a row of tabs. The first is the calculator, named after its type, with the types (Basic, Advanced,
-// Financial, Programming, Keyboard) in its menu; the tools (Tip & Split, Discount, Percent, Date) are a tab each.
+// Financial, Programming, Keyboard) in its menu; the tools (Tip & Split, Discount, Percent, Average, Date) are a tab each.
 import { computed, defineAsyncComponent, type Component, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { calc, press, preview, keyFor, paste, showCalc as show, current, settings, MODES, CALC_TYPES, TOOLS, lastType, ANGLES, chooseStartMode, formMode, answerNote, withUnit, modeLabel as modeName, modeHint } from "../core/calc";
 import { t, type Key } from "../core/i18n";
@@ -33,7 +33,7 @@ const VariablesSheet = defineAsyncComponent(() => import("../components/Variable
 const varsOpen = ref(false);
 // the modes whose form loads when first chosen, and which of those forms have arrived (a switch to one still on its way
 // waits for it to slide in and to size the page: see `late` below)
-const LAZY: Partial<Record<string, string>> = { financial: "fin", date: "date", tip: "tip", percent: "pct", discount: "pct" };
+const LAZY: Partial<Record<string, string>> = { financial: "fin", date: "date", tip: "tip", percent: "pct", discount: "pct", average: "pct" };
 const loaded = new Set<string>();
 const lazy = (name: string, load: () => Promise<{ default: Component }>) => defineAsyncComponent(() => load().then((m) => { loaded.add(name); return m; }));
 const FinPad = lazy("fin", () => import("../components/FinPad.vue"));
@@ -307,7 +307,7 @@ async function copyAnswer() {
       </div>
       <button v-if="adv || kbd" type="button" class="cvars" @click="varsOpen = true">{{ t("calc.vars") }}</button>
     </div>
-    <PercentCalc v-if="calc.mode === 'percent' || calc.mode === 'discount'" :tool="calc.mode" />
+    <PercentCalc v-if="calc.mode === 'percent' || calc.mode === 'discount' || calc.mode === 'average'" :tool="calc.mode" />
     <TipCalc v-else-if="calc.mode === 'tip'" />
     <DateCalc v-else-if="dateMode" />
     <KeyboardCalc v-else-if="kbd" />

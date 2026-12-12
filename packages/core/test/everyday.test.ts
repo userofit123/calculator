@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  readNumber, round2, ceilQ, money, plain, percentOf, whatPercent, percentChange, addPercent, discount, tipSplit, failed, type Q,
+  readNumber, round2, ceilQ, money, plain, percentOf, whatPercent, percentChange, addPercent, discount, tipSplit, readList, average, failed, type Q,
 } from "../src";
 import { parseDecimal } from "../src/rational";
 
@@ -74,4 +74,29 @@ describe("tip and split", () => {
   it("rounding up a whole share adds nothing", () => expect(ok(tipSplit(D("90"), D("0"), D("3"), true)).extra).toEqual(D("0")));
   it("people must be a whole number", () => { expect(failed(tipSplit(D("10"), D("10"), D("2.5")))).toBe(true); expect(failed(tipSplit(D("10"), D("10"), D("0")))).toBe(true); });
   it("negative bill or tip is an error", () => { expect(failed(tipSplit(D("-10"), D("10")))).toBe(true); expect(failed(tipSplit(D("10"), D("-1")))).toBe(true); });
+});
+
+describe("average", () => {
+  const avg = (text: string, mark: "." | "," = ".") => {
+    const l = readList(text, mark);
+    if (!l || "error" in l) throw new Error("not a list: " + text);
+    return ok(average(l.items));
+  };
+  it("two numbers", () => expect(avg("4; 6").mean).toEqual(D("5")));
+  it("ten numbers, one per line", () => {
+    const r = avg("1\n2\n3\n4\n5\n6\n7\n8\n9\n10");
+    expect(r.mean).toEqual(D("5.5")); expect(r.count).toEqual(D("10")); expect(r.sum).toEqual(D("55"));
+  });
+  it("one number is its own average", () => expect(avg("7.25").mean).toEqual(D("7.25")));
+  it("negatives", () => expect(avg("-4, 2, -1").mean).toEqual(D("-1")));
+  it("decimals are exact", () => expect(avg("0.1; 0.2; 0.3").mean).toEqual(D("0.2")));
+  it("items may be sums", () => expect(avg("1 + 1; 2 * 3").mean).toEqual(D("4")));
+  it("a comma that groups thousands is not a separator", () => expect(avg("1,000; 3,000").mean).toEqual(D("2000")));
+  it("decimal comma: items are split by ; or a new line", () => expect(avg("1,5; 2,5\n3,5", ",").mean).toEqual(D("2.5")));
+  it("empty items are skipped", () => expect(avg("1;;3;\n").count).toEqual(D("2")));
+  it("nothing typed is null, and an empty list has no average", () => {
+    expect(readList("")).toBeNull(); expect(readList(" ; \n ")).toBeNull();
+    expect(failed(average([]))).toBe(true);
+  });
+  it("a bad item is reported", () => expect(failed(readList("1; 2 +; 3"))).toBe(true));
 });

@@ -104,3 +104,28 @@ export function tipSplit(bill: Q, tipPercent: Q, people: Q = ONE, roundUp = fals
   const gap = sub(mul(round2(per), people), round2(t));
   return { tip: sub(t, bill), total: t, perPerson: per, extra, uneven: isNeg(gap) ? neg(gap) : gap, over: cmp(gap, ZERO) > 0 };
 }
+
+// ---- Average ----
+/** A list of numbers typed in one field: split by a new line or ";", and by "," when "." is the decimal mark (but not a
+ *  comma that groups thousands, 1,234). Each item is read like a field, so it may be a sum. Empty items are skipped;
+ *  null when there are none; the first item that can't be worked out gives its error. */
+export function readList(text: string, decimalMark: "." | "," = "."): { items: Q[]; approx: boolean } | Fail | null {
+  const cut = decimalMark === "," ? /[\n;]/ : /[\n;]|,(?!\d{3}(?!\d))/;
+  const items: Q[] = [];
+  let approx = false;
+  for (const part of text.split(cut)) {
+    const r = readNumber(part, decimalMark);
+    if (!r) continue;
+    if ("error" in r) return r;
+    items.push(r.q);
+    approx ||= r.approx;
+  }
+  return items.length ? { items, approx } : null;
+}
+
+/** The mean of a list of numbers, with their sum and how many there are (exact: 0.1, 0.2 and 0.3 average 0.2) */
+export function average(values: Q[]): Res<{ mean: Q; sum: Q; count: Q }> {
+  if (!values.length) return { error: "Enter at least one number" };
+  const sum = values.reduce(add, ZERO);
+  return { mean: div(sum, q(BigInt(values.length))), sum, count: q(BigInt(values.length)) };
+}

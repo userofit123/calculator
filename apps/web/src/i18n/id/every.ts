@@ -30,4 +30,10 @@ export const every: Record<keyof typeof EN, string> = {
   "every.optional": "opsional",
   "every.discNote": "Diskon kedua dipotong dari harga yang sudah dikurangi: 20% lalu 10% berarti potongan 28%. Potongan nominal diterapkan terakhir.",
   "every.enterPrice": "Masukkan harga dan diskon.",
+  "every.average": "Rata-rata",
+  "every.count": "Jumlah angka",
+  "every.sum": "Total",
+  "every.numbers": "Angka",
+  "every.listNote": "Tulis setiap angka di barisnya sendiri atau pisahkan dengan titik koma. Masing-masing boleh berupa hitungan: 12,50 + 8,20.",
+  "every.enterNumbers": "Masukkan beberapa angka.",
 };

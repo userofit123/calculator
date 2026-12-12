@@ -30,4 +30,10 @@ export const every: Record<keyof typeof EN, string> = {
   "every.optional": "isteğe bağlı",
   "every.discNote": "İkinci indirim zaten indirilmiş fiyattan düşülür: %20 ve ardından %10, toplam %28 indirim eder. İndirim tutarı en son düşülür.",
   "every.enterPrice": "Bir fiyat ve indirim girin.",
+  "every.average": "Ortalama",
+  "every.count": "Adet",
+  "every.sum": "Toplam",
+  "every.numbers": "Sayılar",
+  "every.listNote": "Her sayıyı ayrı bir satıra yazın veya noktalı virgülle ayırın. Her biri bir işlem olabilir: 12,50 + 8,20.",
+  "every.enterNumbers": "Birkaç sayı girin.",
 };

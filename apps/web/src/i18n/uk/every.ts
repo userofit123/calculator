@@ -30,4 +30,10 @@ export const every: Record<keyof typeof EN, string> = {
   "every.optional": "необов'язково",
   "every.discNote": "Друга знижка застосовується до вже зниженої ціни: 20%, а потім 10% - це знижка 28%. Знижка сумою віднімається останньою.",
   "every.enterPrice": "Введіть ціну та знижку.",
+  "every.average": "Середнє",
+  "every.count": "Кількість",
+  "every.sum": "Сума",
+  "every.numbers": "Числа",
+  "every.listNote": "Пишіть кожне число з нового рядка або розділяйте крапкою з комою. Кожне може бути виразом: 12,50 + 8,20.",
+  "every.enterNumbers": "Введіть кілька чисел.",
 };

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// The Calculator's Percent and Discount modes (loaded only when chosen; Everyday mode's tabs before C-66): percentages,
-// and a price after discounts. Results follow as you type. Every field takes an expression ("12.50 + 8.20") in the
+// The Calculator's Percent, Discount and Average modes (loaded only when chosen; the first two were Everyday mode's tabs
+// before C-66): percentages, a price after discounts, and the average of any count of numbers. Results follow as you type. Every field takes an expression ("12.50 + 8.20") in the
 // user's decimal mark; the maths is in @calc/core (everyday.ts), exact, with money rounded to 2 decimals only for
 // display (a note says so). What was typed is remembered on this device.
 import { computed, reactive, watch } from "vue";
 import {
-  readNumber, money, plain, percentOf, whatPercent, percentChange, addPercent, discount, formatDisplay, type Q, type Fail,
+  readNumber, readList, average, money, plain, percentOf, whatPercent, percentChange, addPercent, discount, formatDisplay, type Q, type Fail,
 } from "@calc/core";
 import { settings } from "../core/calc";
 import { isPhone } from "../core/device";
@@ -16,14 +16,14 @@ useTexts(texts);
 import { tMsg } from "../core/msg";
 import { readJson, writeJson } from "../core/prefs";
 import { copyToClipboard as copy } from "../core/toast";
-/** which mode's forms: Percent or Discount */
-defineProps<{ tool: "percent" | "discount" }>();
+/** which mode's forms: Percent, Discount or Average */
+defineProps<{ tool: "percent" | "discount" | "average" }>();
 
 interface Kept {
   ofX: string; ofY: string; whatX: string; whatY: string; chA: string; chB: string; pmA: string; pmX: string; pmSub: boolean;
-  price: string; off1: string; off2: string; offAmt: string;
+  price: string; off1: string; off2: string; offAmt: string; list: string;
 }
-const DEF: Kept = { ofX: "", ofY: "", whatX: "", whatY: "", chA: "", chB: "", pmA: "", pmX: "", pmSub: false, price: "", off1: "", off2: "", offAmt: "" };
+const DEF: Kept = { ofX: "", ofY: "", whatX: "", whatY: "", chA: "", chB: "", pmA: "", pmX: "", pmSub: false, price: "", off1: "", off2: "", offAmt: "", list: "" };
 // still the Everyday mode's key, so what was typed there is kept; its tab and the retired VAT fields aren't read, and go
 // with the next save (only DEF's keys are written)
 const saved = readJson<Partial<Kept>>("everydayCalc", {});
@@ -95,8 +95,23 @@ const disc = computed(() => out([rd(st.price)], [rd(st.off1, true), rd(st.off2, 
   p.pct(t("every.offAll"), r.percent);
 }));
 
+// ---- average ----
+// the field holds the whole list; the average is the big row, with how many numbers were read and their sum
+const avg = computed(() => {
+  const l = readList(st.list, settings.decimalMark);
+  const a = l && !isErr(l) ? average(l.items) : null;
+  const first: Num = !l || isErr(l) ? l : a && !isErr(a) ? { q: a.mean, approx: l.approx } : null;
+  return out([first], [], ([mean], _, p) => {
+    if (!a || isErr(a)) return;
+    p.num(t("every.average"), mean!, true);
+    p.num(t("every.count"), a.count);
+    p.num(t("every.sum"), a.sum);
+  });
+});
+
 /** "Copy sale price" (English puts the row's name in lower case; Hebrew has no case) */
 const copyTitle = (label: string) => t("every.copyRow", { label: lower(label) });
+const listPh = computed(() => (settings.decimalMark === "," ? "12; 7,5; 30" : "12; 7.5; 30"));
 const ph = computed(() => (settings.decimalMark === "," ? "0,00" : "0.00"));
 </script>
 
@@ -154,6 +169,21 @@ const ph = computed(() => (settings.decimalMark === "," ? "0,00" : "0.00"));
       </div>
     </div>
 
+    <div v-else-if="tool === 'average'" class="egrid">
+      <div class="card ecard">
+        <div class="fld"><label for="e-list">{{ t("every.numbers") }}</label><textarea id="e-list" v-model="st.list" class="num" dir="ltr" rows="6" inputmode="decimal" autocomplete="off" spellcheck="false" :placeholder="listPh" aria-describedby="e-list-note"></textarea></div>
+        <div id="e-list-note" class="enote">{{ t("every.listNote") }}</div>
+      </div>
+      <div class="card ecard" aria-live="polite">
+        <template v-for="o in [avg]" :key="'avg'">
+          <div v-for="r in o.rows" :key="r.label" class="erow" :class="{ big: r.big }"><span class="grow">{{ r.label }}</span><span class="ev num">{{ r.text }}</span><button type="button" class="ib sm plain" :title="copyTitle(r.label)" :aria-label="copyTitle(r.label)" @click="copy(r.copy)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V9zM5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" /></svg></button></div>
+          <div v-if="o.error" class="enote ewarn" role="alert">{{ tMsg(o.error) }}</div>
+          <div v-else-if="!o.rows.length" class="enote">{{ t("every.enterNumbers") }}</div>
+          <div v-else-if="o.note" class="enote">{{ o.note }}</div>
+        </template>
+      </div>
+    </div>
+
     <div v-else class="egrid">
       <div class="card ecard">
         <div class="fld"><label for="e-price">{{ t("every.price") }}</label><input id="e-price" v-model="st.price" class="num" dir="ltr" type="text" inputmode="decimal" autocomplete="off" :placeholder="ph" /></div>
@@ -177,7 +207,7 @@ const ph = computed(() => (settings.decimalMark === "," ? "0,00" : "0.00"));
 </template>
 
 <style>
-/* Calculator's Percent and Discount modes. Tokens only, like the rest of the calculator. Like Date mode, the page grows with its
+/* Calculator's Percent, Discount and Average modes. Tokens only, like the rest of the calculator. Like Date mode, the page grows with its
    forms instead of the keypad's fixed height (.dmode in calc.css). */
 .ecalc { display: flex; flex-direction: column; gap: var(--spg); }
 .ecalc .eseg2 { margin: 0 0 var(--hg); }
@@ -185,7 +215,7 @@ const ph = computed(() => (settings.decimalMark === "," ? "0,00" : "0.00"));
 .ecalc.phone .egrid { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 760px) { .egrid { grid-template-columns: minmax(0, 1fr); } }
 .ecard { display: flex; flex-direction: column; }
-.ecard .fld input { width: 100%; font-variant-numeric: tabular-nums; }
+.ecard .fld :is(input, textarea) { width: 100%; font-variant-numeric: tabular-nums; }
 .eh { margin: 0 0 var(--hg); font-size: var(--fs); }
 .epair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--hg); }
 .enote { font-size: var(--fs-sm); color: var(--tx2); margin-top: calc(var(--lpy) * .4); line-height: 1.4; }

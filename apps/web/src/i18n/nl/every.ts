@@ -30,4 +30,10 @@ export const every: Record<keyof typeof EN, string> = {
   "every.optional": "optioneel",
   "every.discNote": "Een tweede korting gaat van de al verlaagde prijs af: 20% en dan 10% is 28% korting. Een kortingsbedrag gaat er als laatste af.",
   "every.enterPrice": "Voer een prijs en een korting in.",
+  "every.average": "Gemiddelde",
+  "every.count": "Aantal",
+  "every.sum": "Som",
+  "every.numbers": "Getallen",
+  "every.listNote": "Zet elk getal op een eigen regel of scheid ze met puntkomma's. Elk getal mag een som zijn: 12,50 + 8,20.",
+  "every.enterNumbers": "Voer enkele getallen in.",
 };

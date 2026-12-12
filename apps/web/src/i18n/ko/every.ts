@@ -30,4 +30,10 @@ export const every: Record<keyof typeof EN, string> = {
   "every.optional": "선택 사항",
   "every.discNote": "두 번째 할인은 이미 할인된 가격에 적용됩니다: 20% 후 10%는 28% 할인입니다. 할인 금액은 마지막에 적용됩니다.",
   "every.enterPrice": "가격과 할인을 입력하세요.",
+  "every.average": "평균",
+  "every.count": "개수",
+  "every.sum": "합계",
+  "every.numbers": "숫자",
+  "every.listNote": "숫자를 한 줄에 하나씩 쓰거나 세미콜론으로 구분하세요. 각각 계산식이어도 됩니다: 12.50 + 8.20.",
+  "every.enterNumbers": "숫자를 입력하세요.",
 };

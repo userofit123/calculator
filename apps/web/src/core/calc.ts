@@ -15,7 +15,7 @@ import { tMsg } from "./msg";
 import { startMode, deviceHints, isFirstOpen } from "./keyboard";
 import { unitOptions, waiting, ready } from "./unitCalc";
 
-export type Mode = "basic" | "advanced" | "financial" | "programming" | "keyboard" | "date" | "percent" | "discount" | "tip";
+export type Mode = "basic" | "advanced" | "financial" | "programming" | "keyboard" | "date" | "percent" | "discount" | "tip" | "average";
 // label and hint are English; shown through modeLabel / modeHint (the texts mode.* and modeHint.*)
 export const MODES: { id: Mode; label: string; hint: string }[] = [
   { id: "basic", label: "Basic", hint: "Everyday sums" },
@@ -30,13 +30,14 @@ export const MODES: { id: Mode; label: string; hint: string }[] = [
   { id: "tip", label: "Tip & Split", hint: "Tip on a bill, and splitting it" },
   { id: "discount", label: "Discount", hint: "Sale price after one or two discounts" },
   { id: "percent", label: "Percent", hint: "Percent of a number, percent change, adding a percent" },
+  { id: "average", label: "Average", hint: "The average of any number of numbers" },
   // not a keypad either: days between dates, adding to a date, age, times
   { id: "date", label: "Date", hint: "Days between dates, adding to a date, age, times" },
 ];
 export const modeLabel = (m: Mode) => tr(("mode." + m) as Key);
 export const modeHint = (m: Mode) => tr(("modeHint." + m) as Key);
 /** modes with their own forms in place of the display and keys: the tools, each a tab of its own */
-export const formMode = (m: Mode) => m === "date" || m === "percent" || m === "discount" || m === "tip";
+export const formMode = (m: Mode) => m === "date" || m === "percent" || m === "discount" || m === "tip" || m === "average";
 const isMode = (m: unknown): m is Mode => MODES.some((x) => x.id === m);
 /** the calculator types (the calculator tab's menu) and the tools (tabs next to it) */
 export const CALC_TYPES = MODES.filter((m) => !formMode(m.id));

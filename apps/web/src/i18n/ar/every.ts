@@ -30,4 +30,10 @@ export const every: Record<keyof typeof EN, string> = {
   "every.optional": "اختياري",
   "every.discNote": "يُطبّق الخصم الثاني على السعر المخفّض أصلًا: 20% ثم 10% يساوي خصم 28%. ويُطرح مبلغ الخصم في النهاية.",
   "every.enterPrice": "أدخل سعرًا وخصمًا.",
+  "every.average": "المتوسط",
+  "every.count": "العدد",
+  "every.sum": "المجموع",
+  "every.numbers": "الأرقام",
+  "every.listNote": "اكتب كل رقم في سطر مستقل أو افصل بينها بفاصلة منقوطة. يمكن أن يكون كل رقم عملية حسابية: 12.50 + 8.20.",
+  "every.enterNumbers": "أدخل بعض الأرقام.",
 };
