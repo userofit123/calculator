@@ -6,6 +6,14 @@ docs/apps.md, Releases.
 
 ## Unreleased
 
+## [0.3.6] - 2026-12-12
+
+- The desktop and Android apps tell you when a new version is out, the way Motus does: a notice "Update available:
+  0.3.6" with View and Download update, the download's progress in percent, then Install 0.3.6. It shows by itself
+  when the app opens (no need to press Check now), comes back at the next open if you close it, and Settings → App &
+  updates uses the same words and buttons. On a computer a desktop notification says when a download that ran in the
+  background is ready.
+
 ## [0.3.5] - 2026-12-12
 
 - The calculator has a new Average tab, next to Percent. Type any number of numbers, one per line or separated by
